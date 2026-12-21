@@ -25,4 +25,44 @@ Without transactions, one operation could succeed while the other fails, leaving
 
 With transactions, we ensure that either the entire money transfer takes place or none of it does.
 
+#### PART-3
+<img width="2048" height="1187" alt="postgresql" src="https://github.com/user-attachments/assets/5424a04a-516f-4d8c-9eb1-e483b8ee7f1f" />
+
+### Observations – Investigating PostgreSQL Locks
+
+Three PostgreSQL sessions were used to investigate the blocking behaviour.
+
+- Session 1 (PID 41) executed an UPDATE statement on the `inventory` table for `item_id = 1`. The transaction was left uncommitted.
+- Session 2 (PID 48) attempted to update the same row and was blocked.
+- Session 3 (PID 55) was used to monitor the sessions using `pg_stat_activity`, `pg_blocking_pids()` and `pg_locks`.
+
+**Blocking and waiting processes:**
+
+The `pg_stat_activity` output showed that PID 41 was in the `idle in transaction` state, while PID 48 was active and waiting for a lock. Its `wait_event_type` was `Lock`, and its `wait_event` was `transactionid`.
+
+**Locks involved:**
+
+The `pg_locks` output showed that PID 41 held an `ExclusiveLock` on transaction ID 680. PID 48 requested a `ShareLock` on the same transaction ID, but the lock was not granted (`granted = false`).
+
+Both sessions also held `RowExclusiveLock` locks on the `inventory` table and its primary-key index. These table-level locks are compatible with each other.
+
+**Conclusion:**
+
+The blocking occurred because Session 1 had modified a row but had not yet completed its transaction. When Session 2 attempted to update the same row, PostgreSQL made it wait for Session 1's transaction to finish. This demonstrates how PostgreSQL uses locking mechanisms to maintain transaction consistency and prevent conflicting concurrent updates.
+
+### Observing deadlocks
+
+<img width="603" height="95" alt="Screen Shot 2026-12-21 at 12 06 55 AM" src="https://github.com/user-attachments/assets/0aaacbdf-d716-46c1-b6a6-0ee4c93e9420" />
+
+PostgreSQL had to abort one transaction because both transactions were waiting for locks held by each other, creating a circular dependency.
+
+Neither transaction could proceed, so PostgreSQL terminated one to release its locks and break the deadlock.
+
+<img width="458" height="531" alt="Screen Shot 2026-12-20 at 11 53 49 PM" src="https://github.com/user-attachments/assets/666da822-06bf-438d-a1df-8160d83be7ce" />
+
+
+
+
+
+
 
