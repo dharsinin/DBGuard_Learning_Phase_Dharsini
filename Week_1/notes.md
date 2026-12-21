@@ -60,6 +60,13 @@ Neither transaction could proceed, so PostgreSQL terminated one to release its l
 
 <img width="458" height="531" alt="Screen Shot 2026-12-20 at 11 53 49 PM" src="https://github.com/user-attachments/assets/666da822-06bf-438d-a1df-8160d83be7ce" />
 
+### Observing Isolation Levels
+
+<img width="603" height="172" alt="Screen Shot 2026-12-21 at 12 09 21 AM" src="https://github.com/user-attachments/assets/4a7356fb-2b72-4bf0-890d-95b532240063" />
+<img width="603" height="172" alt="Screen Shot 2026-12-21 at 12 09 34 AM" src="https://github.com/user-attachments/assets/beafa203-1eb4-4c00-9081-11387d660a02" />
+
+
+
 
 
 
